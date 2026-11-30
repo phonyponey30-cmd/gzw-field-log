@@ -64,7 +64,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .fac .nm{font-family:var(--f-mono);font-size:.58rem;letter-spacing:.06em;color:var(--muted);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fac[data-f="LRI"] .code{color:#6fb07c}.fac[data-f="MSS"] .code{color:#e0a530}.fac[data-f="CSI"] .code{color:#d4483f}
 .fac[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
-.fac[aria-pressed="true"] .code,.fac[aria-pressed="true"] .nm{color:var(--accent-ink)}
+.fac .rec{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.08em;display:block;margin-top:3px;color:var(--fg);opacity:.8;font-variant-numeric:tabular-nums}
+.fac[aria-pressed="true"] .code,.fac[aria-pressed="true"] .nm,.fac[aria-pressed="true"] .rec{color:var(--accent-ink)}
 
 /* Tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -172,9 +173,9 @@ form.op .full{grid-column:1/-1}
       <div class="sync" id="sync"><b></b><span>LOCAL</span></div>
     </div>
     <div class="factions" role="group" aria-label="Faction">
-      <button class="fac" data-f="LRI" aria-pressed="false"><span class="code">LRI</span><span class="nm">Lamang Recovery Initiative</span></button>
-      <button class="fac" data-f="MSS" aria-pressed="false"><span class="code">MSS</span><span class="nm">Mithras Security Systems</span></button>
-      <button class="fac" data-f="CSI" aria-pressed="false"><span class="code">CSI</span><span class="nm">Crimson Shield International</span></button>
+      <button class="fac" data-f="LRI" aria-pressed="false"><span class="code">LRI</span><span class="nm">Lamang Recovery Initiative</span><span class="rec">LV 1 · 0 OPS</span></button>
+      <button class="fac" data-f="MSS" aria-pressed="false"><span class="code">MSS</span><span class="nm">Mithras Security Systems</span><span class="rec">LV 1 · 0 OPS</span></button>
+      <button class="fac" data-f="CSI" aria-pressed="false"><span class="code">CSI</span><span class="nm">Crimson Shield International</span><span class="rec">LV 1 · 0 OPS</span></button>
     </div>
   </header>
 
@@ -285,31 +286,48 @@ form.op .full{grid-column:1/-1}
   const MAXLVL=5;
   const KEY="gzw-field-log-v1";
 
+  // One record set per faction; R.faction picks the active one, S points at it
   function fresh(){
     const v={};VENDORS.forEach(x=>v[x.id]={lvl:1,done:0,total:0});
-    return {faction:"LRI",callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],objFilter:"All"};
+    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[]};
   }
-  let S=fresh();
+  function freshRoot(){const p={};Object.keys(FACTIONS).forEach(f=>p[f]=fresh());return {v:2,faction:"LRI",objFilter:"All",profiles:p};}
+  let R=freshRoot(), S=R.profiles.LRI;
 
   // ---------- storage ----------
   let db=null, docRef=null, saveT=null;
   const syncEl=document.getElementById("sync");
   function setSync(on,txt){syncEl.classList.toggle("on",on);syncEl.querySelector("span").textContent=txt;}
   function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
-  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-  function merge(d){const f=fresh();const o=Object.assign(f,d||{});VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign({lvl:1,done:0,total:0},(d&&d.vendors&&d.vendors[x.id])||{});});if(!FACTIONS[o.faction])o.faction="LRI";return o;}
+  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(e){}}
+  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];delete o.faction;delete o.objFilter;return o;}
+  function merge(d){
+    const root=freshRoot(); d=d||{};
+    root.faction=FACTIONS[d.faction]?d.faction:"LRI";
+    root.objFilter=d.objFilter||"All";
+    if(d.profiles){Object.keys(FACTIONS).forEach(f=>root.profiles[f]=mergeProfile(d.profiles[f]));}
+    else if(d.vendors||d.ops||d.callsign){
+      // older single-record save: keep it under the faction it was on, and move each logged raid to the faction it was logged as
+      const old=mergeProfile(d);
+      old.ops=old.ops.filter(o=>!o.fac||o.fac===root.faction);
+      root.profiles[root.faction]=old;
+      (d.ops||[]).forEach(o=>{if(o.fac&&o.fac!==root.faction&&root.profiles[o.fac])root.profiles[o.fac].ops.push(o);});
+    }
+    return root;
+  }
+  function use(root){R=root;S=R.profiles[R.faction];}
   function save(){
     saveLocal();
     if(!docRef)return;
     clearTimeout(saveT);
     setSync(true,"SAVING");
     saveT=setTimeout(async()=>{
-      try{await docRef.set({state:JSON.stringify(S),updatedAt:Date.now()});setSync(true,"SYNCED");}
+      try{await docRef.set({state:JSON.stringify(R),updatedAt:Date.now()});setSync(true,"SYNCED");}
       catch(e){setSync(false,"OFFLINE");}
     },700);
   }
 
-  const local=loadLocal(); if(local)S=merge(local);
+  const local=loadLocal(); if(local)use(merge(local));
 
   (async()=>{
     try{
@@ -322,7 +340,7 @@ form.op .full{grid-column:1/-1}
       const snap=await docRef.get(); clearTimeout(timer);
       const data=snap.exists?snap.data():null;
       if(data&&typeof data.state==="string"){
-        try{S=merge(JSON.parse(data.state));saveLocal();render();}catch(e){}
+        try{use(merge(JSON.parse(data.state)));saveLocal();render();}catch(e){}
         setSync(true,"SYNCED");
       }else{
         setSync(true,"SYNCED");
@@ -339,9 +357,13 @@ form.op .full{grid-column:1/-1}
 
   // ---------- render ----------
   function render(){
-    document.documentElement.dataset.faction=S.faction;
-    document.querySelectorAll(".fac").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===S.faction)));
-    $("#facLine").textContent="Operator · "+S.faction+" · "+FACTIONS[S.faction];
+    document.documentElement.dataset.faction=R.faction;
+    document.querySelectorAll(".fac").forEach(b=>{
+      const f=b.dataset.f, p=R.profiles[f];
+      b.setAttribute("aria-pressed",String(f===R.faction));
+      b.querySelector(".rec").textContent="LV "+p.level+" · "+p.ops.length+" OPS";
+    });
+    $("#facLine").textContent="Operator · "+R.faction+" · "+FACTIONS[R.faction];
     const cs=$("#callsign"); if(document.activeElement!==cs)cs.value=S.callsign;
     $("#lvlNum").textContent=S.level; $("#lvlV").textContent=S.level; $("#wipeV").textContent="W"+S.wipe;
     const cash=$("#cash"); if(document.activeElement!==cash)cash.value=S.cash?Number(S.cash).toLocaleString():"";
@@ -412,9 +434,9 @@ form.op .full{grid-column:1/-1}
   function renderObjs(){
     const cats=["All","Task","Gear","Key","Other"];
     const f=$("#objFilters"); f.replaceChildren();
-    cats.forEach(c=>{const b=el("button",null,c);b.type="button";b.setAttribute("aria-pressed",String(S.objFilter===c));b.onclick=()=>{S.objFilter=c;save();render();};f.append(b);});
+    cats.forEach(c=>{const b=el("button",null,c);b.type="button";b.setAttribute("aria-pressed",String(R.objFilter===c));b.onclick=()=>{R.objFilter=c;save();render();};f.append(b);});
     const box=$("#objList"); box.replaceChildren();
-    const list=S.objs.filter(o=>S.objFilter==="All"||o.cat===S.objFilter).sort((a,b)=>a.done-b.done);
+    const list=S.objs.filter(o=>R.objFilter==="All"||o.cat===R.objFilter).sort((a,b)=>a.done-b.done);
     if(!list.length){box.append(el("div","empty","NO OBJECTIVES. Add tasks you're chasing, gear to buy or keys to find."));return;}
     list.forEach(o=>{
       const r=el("label","obj"+(o.done?" done":""));
@@ -427,7 +449,7 @@ form.op .full{grid-column:1/-1}
   }
 
   // ---------- events ----------
-  document.querySelectorAll(".fac").forEach(b=>b.onclick=()=>{S.faction=b.dataset.f;save();render();});
+  document.querySelectorAll(".fac").forEach(b=>b.onclick=()=>{if(b.dataset.f===R.faction)return;R.faction=b.dataset.f;S=R.profiles[R.faction];save();render();window.scrollTo(0,0);});
   $("#callsign").oninput=e=>{S.callsign=e.target.value.toUpperCase();save();};
   $("#callsign").onblur=render;
   $("#lvlUp").onclick=()=>{S.level=Math.min(99,S.level+1);save();render();};
@@ -443,7 +465,7 @@ form.op .full{grid-column:1/-1}
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
     const zone=$("#opZone").value.trim(); if(!zone)return;
-    S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:S.faction,wipe:S.wipe});
+    S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe});
     $("#opZone").value="";$("#opKills").value="0";$("#opNote").value="";
     save();render();
   });
@@ -457,7 +479,7 @@ form.op .full{grid-column:1/-1}
   // wipe reset with in-page confirm
   function resetHandler(){
     const box=$("#resetBox"); box.replaceChildren();
-    box.append(el("span","label","Reset level, vendors, cash and goals for a new wipe? Deploy log is kept."));
+    box.append(el("span","label","Reset "+R.faction+" level, vendors, cash and goals for a new wipe? Its deploy log is kept. Other factions are not touched."));
     const yes=el("button","btn","CONFIRM WIPE"); yes.type="button"; yes.style.padding="10px 14px";
     const no=el("button","btn ghost","CANCEL"); no.type="button"; no.style.minHeight="42px";
     yes.onclick=()=>{const f=fresh();S.level=1;S.cash="";S.vendors=f.vendors;S.objs=[];S.wipe+=1;save();restoreReset();render();};
