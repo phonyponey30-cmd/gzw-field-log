@@ -203,6 +203,19 @@ form.op .full{grid-column:1/-1}
 .it[data-s="own"] .badge{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 .it[data-s="own"] .nm{color:var(--accent)}
 .it .rm{flex:none;background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:36px;min-height:36px}
+.party{display:flex;flex-wrap:wrap;gap:6px}
+.party button{background:var(--bg);border:1px solid var(--line);padding:8px 12px;min-height:42px;font-size:1rem;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.party .solo{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;font-weight:400}
+.addmate{display:grid;grid-template-columns:1fr auto;gap:8px}
+.addmate input{min-width:0;background:var(--bg);border:1px solid var(--line);padding:9px 10px}
+.addmate .btn{min-height:44px}
+.mate{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.mate .av{width:42px;height:42px;display:grid;place-content:center;background:var(--bg);border:1px solid var(--accent-dim);font-family:var(--f-display);font-size:1.2rem;color:var(--accent);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.mate .mn{min-width:0}
+.mate .mn b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.mate .mn small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.03em}
+.mate .x{background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:44px;min-height:44px}
 .foot{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);letter-spacing:.06em;text-align:center;line-height:1.6}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.brand h1{font-size:1.3rem}.fac{padding:6px 2px 5px}.fac .nm{display:none}.fac .code{font-size:1.2rem}.tag{padding:14px 14px 14px 38px}.tag::before{left:13px}.tag .lvl .num{font-size:2.2rem}}
@@ -286,9 +299,15 @@ form.op .full{grid-column:1/-1}
       <div class="field"><label class="label" for="opKills">Kills</label><input id="opKills" type="number" min="0" inputmode="numeric" value="0"></div>
       <div class="field"><label class="label" for="opMode">Mode</label>
         <select id="opMode"><option>PvE</option><option>PvEvP</option></select></div>
+      <div class="field full"><span class="label">Party · tap who you played with</span>
+        <div class="party" id="opParty" role="group" aria-label="Party members"></div>
+        <div class="addmate"><input id="mateName" maxlength="24" placeholder="Add squadmate (Discord or in-game name)" aria-label="New squadmate name"><button class="btn ghost" id="mateAdd" type="button">ADD</button></div>
+      </div>
       <div class="field full"><label class="label" for="opNote">Notes</label><input id="opNote" maxlength="120" placeholder="Task progress, loot, what went wrong"></div>
       <button class="btn full" type="submit">LOG DEPLOYMENT</button>
     </form>
+    <h2>Squad Roster</h2>
+    <div id="roster" class="log"></div>
     <h2>After-Action Log</h2>
     <div id="opLog" class="log"></div>
   </section>
@@ -538,7 +557,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   // One record set per faction; R.faction picks the active one, S points at it
   function fresh(){
     const v={};VENDORS.forEach(x=>v[x.id]={lvl:1,done:0,total:0});
-    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],hideout:freshHideout(),items:{},customItems:[]};
+    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],hideout:freshHideout(),items:{},customItems:[],squad:[]};
   }
   function freshRoot(){const p={};Object.keys(FACTIONS).forEach(f=>p[f]=fresh());return {v:2,faction:"LRI",objFilter:"All",profiles:p};}
   let R=freshRoot(), S=R.profiles.LRI;
@@ -549,7 +568,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   function setSync(on,txt){syncEl.classList.toggle("on",on);syncEl.querySelector("span").textContent=txt;}
   function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
   function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(e){}}
-  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];const h=(d&&d.hideout)||{};const fh=freshHideout();o.hideout={rooms:Object.assign(fh.rooms,h.rooms||{}),stations:Object.assign(fh.stations,h.stations||{}),custom:Array.isArray(h.custom)?h.custom:[]};if(!o.items||typeof o.items!=="object")o.items={};if(!Array.isArray(o.customItems))o.customItems=[];delete o.faction;delete o.objFilter;return o;}
+  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];const h=(d&&d.hideout)||{};const fh=freshHideout();o.hideout={rooms:Object.assign(fh.rooms,h.rooms||{}),stations:Object.assign(fh.stations,h.stations||{}),custom:Array.isArray(h.custom)?h.custom:[]};if(!o.items||typeof o.items!=="object")o.items={};if(!Array.isArray(o.customItems))o.customItems=[];if(!Array.isArray(o.squad))o.squad=[];delete o.faction;delete o.objFilter;return o;}
   function merge(d){
     const root=freshRoot(); d=d||{};
     root.faction=FACTIONS[d.faction]?d.faction:"LRI";
@@ -623,7 +642,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
     $("#sKills").textContent=ops.reduce((a,o)=>a+(o.kills||0),0);
     $("#sTasks").textContent=VENDORS.reduce((a,v)=>a+(S.vendors[v.id].done||0),0);
 
-    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout(); renderItems();
+    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout(); renderItems(); renderParty();
   }
 
   function renderHQVendors(){
@@ -673,6 +692,8 @@ CZ 4M Lancer|Body armor · NIJ III`,
       const t=el("div","t",o.zone); const p=el("span","pill",o.out);
       p.style.color=o.out==="EXFIL"?"var(--good)":o.out==="KIA"?"var(--bad)":"var(--warn)"; t.append(p);
       b.append(t,el("div","m",fmtDate(o.t)+" · "+o.mode+" · "+o.kills+" KILLS · "+o.fac+" W"+o.wipe));
+      const names=(o.party||[]).map(id=>(S.squad.find(m=>m.id===id)||{}).name).filter(Boolean);
+      b.append(el("div","m",names.length?"SQUAD · "+names.join(", "):"SOLO"));
       if(o.note)b.append(el("div","note",o.note));
       const del=el("button","del","✕"); del.type="button"; del.setAttribute("aria-label","Delete entry");
       del.onclick=()=>{ if(del.dataset.arm){S.ops=S.ops.filter(x=>x!==o);save();render();} else {del.dataset.arm="1";del.textContent="DEL?";del.style.color="var(--bad)";setTimeout(()=>{if(del.isConnected){delete del.dataset.arm;del.textContent="✕";del.style.color="";}},2500);} };
@@ -779,6 +800,32 @@ CZ 4M Lancer|Body armor · NIJ III`,
     });
   }
 
+  function renderParty(){
+    // drop ticks for anyone no longer on this faction's roster
+    [...party].forEach(id=>{if(!S.squad.some(m=>m.id===id))party.delete(id);});
+    const box=$("#opParty"); box.replaceChildren();
+    const solo=el("button","solo","SOLO"); solo.type="button"; solo.setAttribute("aria-pressed",String(party.size===0));
+    solo.onclick=()=>{party.clear();renderParty();}; box.append(solo);
+    S.squad.forEach(m=>{const b=el("button",null,m.name);b.type="button";b.setAttribute("aria-pressed",String(party.has(m.id)));b.onclick=()=>{party.has(m.id)?party.delete(m.id):party.add(m.id);renderParty();};box.append(b);});
+    const ro=$("#roster"); ro.replaceChildren();
+    if(!S.squad.length){ro.append(el("div","empty","NO SQUADMATES YET. Add the people you play with in the Party box above, then tick them when you log a raid."));return;}
+    const rows=S.squad.map(m=>{
+      const ops=S.ops.filter(o=>(o.party||[]).includes(m.id));
+      const ex=ops.filter(o=>o.out==="EXFIL").length;
+      return {m,n:ops.length,ex,kills:ops.reduce((a,o)=>a+(o.kills||0),0),last:ops.length?Math.max(...ops.map(o=>o.t)):0};
+    }).sort((a,b)=>b.n-a.n||b.last-a.last);
+    rows.forEach(({m,n,ex,kills,last})=>{
+      const c=el("div","mate");
+      c.append(el("div","av",(m.name.trim()[0]||"?").toUpperCase()));
+      const mn=el("div","mn"); mn.append(el("b",null,m.name));
+      mn.append(el("small",null,n?(n+" RAID"+(n>1?"S":"")+" · "+Math.round(ex/n*100)+"% EXFIL · "+kills+" KILLS"):"NO RAIDS LOGGED TOGETHER YET"));
+      if(last)mn.append(el("small",null,"LAST: "+fmtDate(last)));
+      const x=el("button","x","✕"); x.type="button"; x.setAttribute("aria-label","Remove "+m.name+" from roster");
+      x.onclick=()=>{ if(x.dataset.arm){S.squad=S.squad.filter(q=>q!==m);party.delete(m.id);save();render();} else {x.dataset.arm="1";x.textContent="DEL?";x.style.color="var(--bad)";setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent="✕";x.style.color="";}},2500);} };
+      c.append(mn,x); ro.append(c);
+    });
+  }
+
   function renderObjs(){
     const cats=["All","Task","Gear","Key","Other"];
     const f=$("#objFilters"); f.replaceChildren();
@@ -810,11 +857,20 @@ CZ 4M Lancer|Body armor · NIJ III`,
 
   let outcome="EXFIL";
   const IV={cat:"weapon",q:"",show:"all"};
+  const party=new Set(); // who's ticked for the next deployment; stays ticked between raids
   document.querySelectorAll("#opOutcome button").forEach(b=>b.onclick=()=>{outcome=b.dataset.v;document.querySelectorAll("#opOutcome button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+  function addMate(){
+    const inp=$("#mateName"); const name=inp.value.trim(); if(!name)return;
+    let m=S.squad.find(q=>q.name.toLowerCase()===name.toLowerCase());
+    if(!m){m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name};S.squad.push(m);}
+    party.add(m.id); inp.value=""; save(); render();
+  }
+  $("#mateAdd").onclick=addMate;
+  $("#mateName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addMate();}});
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
     const zone=$("#opZone").value.trim(); if(!zone)return;
-    S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe});
+    S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
     $("#opZone").value="";$("#opKills").value="0";$("#opNote").value="";
     save();render();
   });
