@@ -69,8 +69,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .fac[aria-pressed="true"] .code,.fac[aria-pressed="true"] .nm,.fac[aria-pressed="true"] .rec{color:var(--accent-ink)}
 
 /* Tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs button{background:none;border:0;padding:10px 2px 12px;min-height:60px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs button{background:none;border:0;padding:10px 0 12px;min-height:60px;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
 nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 @media (min-width:700px){nav.tabs{max-width:640px;margin:0 auto;bottom:16px;border:1px solid var(--line)}}
@@ -178,6 +178,29 @@ form.op .full{grid-column:1/-1}
 .st .tog.on::after{content:"";width:12px;height:12px;background:var(--accent);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%)}
 .st .x{background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:40px;min-height:40px}
 .locked{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em;padding:10px 12px}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;background:var(--panel);border:1px solid var(--line);padding:10px 14px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;min-height:44px}
+.cats button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cats button small{opacity:.75;margin-left:6px}
+.isearch{display:grid;grid-template-columns:1fr auto;gap:8px}
+.isearch input{min-width:0;background:var(--panel);border:1px solid var(--line);padding:10px}
+.seg3{display:grid;grid-template-columns:repeat(3,auto);border:1px solid var(--line)}
+.seg3 button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:0 10px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;min-height:44px}
+.seg3 button:last-child{border-right:0}
+.seg3 button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.igroup{background:var(--panel);border:1px solid var(--line)}
+.igroup>.gh{padding:9px 12px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px dashed var(--line);padding:10px 12px;text-align:left;min-height:50px}
+.it:first-of-type{border-top:0}
+.it .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.it .nm small{display:block;font-weight:400;font-family:var(--f-mono);font-size:.68rem;color:var(--muted)}
+.it .st{border:0;padding:0;min-height:0}
+.badge{flex:none;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;padding:4px 8px;border:1px solid var(--line);color:var(--muted);min-width:52px;text-align:center}
+.it[data-s="want"] .badge{border-color:var(--warn);color:var(--warn)}
+.it[data-s="own"] .badge{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.it[data-s="own"] .nm{color:var(--accent)}
+.it .rm{flex:none;background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:36px;min-height:36px}
 .foot{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);letter-spacing:.06em;text-align:center;line-height:1.6}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.brand h1{font-size:1.3rem}.fac{padding:6px 2px 5px}.fac .nm{display:none}.fac .code{font-size:1.2rem}.tag{padding:14px 14px 14px 38px}.tag::before{left:13px}.tag .lvl .num{font-size:2.2rem}}
@@ -286,6 +309,31 @@ form.op .full{grid-column:1/-1}
     </form>
   </section>
 
+  <!-- Items -->
+  <section class="view" id="v-items" hidden>
+    <div class="hq-sum">
+      <div class="stat"><span class="n" id="iOwned">0</span><span class="label">Owned</span></div>
+      <div class="stat"><span class="n" id="iWanted">0</span><span class="label">Wanted</span></div>
+      <div class="stat"><span class="n" id="iTotal">0</span><span class="label">In list</span></div>
+    </div>
+    <div class="cats" id="iCats" role="tablist" aria-label="Item category"></div>
+    <div class="isearch">
+      <input id="iQ" type="search" placeholder="Search items" aria-label="Search items">
+      <div class="seg3" id="iShow" role="group" aria-label="Show">
+        <button type="button" data-v="all" aria-pressed="true">ALL</button>
+        <button type="button" data-v="want" aria-pressed="false">WANT</button>
+        <button type="button" data-v="own" aria-pressed="false">OWN</button>
+      </div>
+    </div>
+    <p class="label" style="margin:0">Tap an item to cycle: — → WANT → OWN</p>
+    <div id="iList" class="log"></div>
+    <form class="add" id="iForm" autocomplete="off">
+      <input id="iText" placeholder="Add an item that isn't listed" maxlength="48" aria-label="New item">
+      <input id="iSub" placeholder="Type / caliber" maxlength="24" aria-label="Item type or caliber" style="max-width:9rem">
+      <button class="btn" type="submit" style="padding:10px 14px">ADD</button>
+    </form>
+  </section>
+
   <!-- Objectives -->
   <section class="view" id="v-obj" hidden>
     <h2>Objectives</h2>
@@ -309,6 +357,7 @@ form.op .full{grid-column:1/-1}
   <button role="tab" data-v="vendors" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M8 7a4 4 0 018 0"/></svg>Vendors</button>
   <button role="tab" data-v="ops" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Ops</button>
   <button role="tab" data-v="hideout" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7M7 16h10"/></svg>Hideout</button>
+  <button role="tab" data-v="items" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3z"/><path d="M8 8V5h8v3M3 13h18"/></svg>Items</button>
   <button role="tab" data-v="obj" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 12l3 3 5-6"/></svg>Goals</button>
 </nav>
 
@@ -346,13 +395,148 @@ form.op .full{grid-column:1/-1}
     {id:"crate",room:"other",name:"Salvaged Wooden Crate",perk:"+1 Storage Capacity"}
   ];
   const GEN_KW={0:0,1:9,2:18};
+  // Item catalog: "Name|subgroup" per line, per category. Subgroup = weapon type, caliber, etc.
+  const CATALOG={
+    weapon:`AK-12|Assault rifle · 5.45x39
+AK-15|Assault rifle · 7.62x39
+AK-19|Assault rifle · 5.56x45
+AK-308|Assault rifle · 7.62x51
+AK-74M|Assault rifle · 5.45x39
+AK-74N|Assault rifle · 5.45x39
+AKM|Assault rifle · 7.62x39
+AKMN|Assault rifle · 7.62x39
+AKMSN|Assault rifle · 7.62x39
+AKS-74U|Assault rifle · 5.45x39
+Buran's AK-74N|Assault rifle · 5.45x39
+CQ A1|Assault rifle · 5.56x45
+DDM4|Assault rifle · 5.56x45
+Firebrand's AKS-74U|Assault rifle · 5.45x39
+G36|Assault rifle · 5.56x45
+L403A1|Assault rifle · 5.56x45
+M16 A1|Assault rifle · 5.56x45
+M4A1|Assault rifle · 5.56x45
+Sa vz. 58|Assault rifle · 7.62x39
+SIG MCX|Assault rifle · .300 BLK
+FAMAS|Bullpup · 5.56x45
+Steyr AUG|Bullpup · 5.56x45
+Steyr AUG A3|Bullpup · 5.56x45
+G3|Battle rifle · 7.62x51
+M14 Rifle|Rifle · 7.62x51
+M1A Rifle|Rifle · 7.62x51
+M700|Rifle · 7.62x51
+Mosin-Nagant|Rifle · 7.62x54R
+Mosin-Nagant (Sniper)|Rifle · 7.62x54R
+Remington 788|Rifle · .222 Rem
+SKS|Rifle · 7.62x39
+SVD|Rifle · 7.62x54R
+MP5|SMG · 9x19
+MP7A1|SMG · 4.6x30
+MP7A2|SMG · 4.6x30
+UMP|SMG · .45 ACP
+Vz. 61 Skorpion|SMG · 7.65 Browning
+M870|Shotgun · 12 GA
+Mossberg 590|Shotgun · 12 GA
+Benelli M4|Shotgun · 12 GA
+Beretta M9A1|Pistol · 9x19
+Colt 1911|Pistol · .45 ACP
+Colt Combat Commander|Pistol · .45 ACP
+Glock 17|Pistol · 9x19
+Glock 18C|Pistol · 9x19
+Grin's Colt 1911 Commander|Pistol · .45 ACP
+Laugo Alien|Pistol · 9x19
+M201C|Pistol · 7.62x25
+Type 51|Pistol · 7.62x25`,
+    ammo:`.45 ACP AP|.45 ACP
+.45 ACP FMJ|.45 ACP
+.45 ACP Hydra-Shok|.45 ACP
+.45 ACP JHP +P|.45 ACP
+.222 Rem FMJ|.222 Remington
+.222 Rem HP|.222 Remington
+.222 Rem SP|.222 Remington
+.222 Rem V-Max|.222 Remington
+.300 BLK AP|.300 AAC Blackout
+.300 BLK CQ|.300 AAC Blackout
+.300 BLK FMJ|.300 AAC Blackout
+.300 BLK Subsonic|.300 AAC Blackout
+.300 BLK V-Max|.300 AAC Blackout
+4.6x30 Action SX|4.6x30mm
+4.6x30 AP SX|4.6x30mm
+4.6x30 FMJ SX|4.6x30mm
+4.6x30 Subsonic SX|4.6x30mm
+5.45 BP (7N22)|5.45x39mm
+5.45 BS (7N24)|5.45x39mm
+5.45 BT (7BT4)|5.45x39mm
+5.45 PP (7N10)|5.45x39mm
+5.45 PS (7N6)|5.45x39mm
+5.45 FMJ|5.45x39mm
+5.45 HP|5.45x39mm
+5.45 US (7U1)|5.45x39mm
+5.45 WOLF|5.45x39mm
+5.56 AP (M995)|5.56x45mm
+5.56 AP (M855A1)|5.56x45mm
+5.56 AP (M855)|5.56x45mm
+5.56 Tracer (M856A1)|5.56x45mm
+5.56 Tracer (M856)|5.56x45mm
+5.56 FMJ|5.56x45mm
+5.56 M193|5.56x45mm
+5.56 HPBT|5.56x45mm
+5.56 SP|5.56x45mm
+7.62x25 FMJ|7.62x25mm
+7.62x25 PST|7.62x25mm
+7.62x25 PT|7.62x25mm
+7.62x39 BP (7N23)|7.62x39mm
+7.62x39 PS|7.62x39mm
+7.62x39 Tracer|7.62x39mm
+7.62x39 US|7.62x39mm
+7.62x39 SP|7.62x39mm
+7.62x51 AP (M61)|7.62x51mm
+7.62x51 FMJ (M80A1)|7.62x51mm
+7.62x51 FMJ (M80)|7.62x51mm
+7.62x51 Tracer (M62)|7.62x51mm
+7.62x51 HPBT|7.62x51mm
+7.62x54R AP (7N13)|7.62x54mmR
+7.62x54R Sniper (7N1)|7.62x54mmR
+7.62x54R Tracer (T-46M)|7.62x54mmR
+7.62x54R LPS|7.62x54mmR
+7.65 Browning FMJ|7.65x17mm
+7.65 Browning JHP|7.65x17mm
+7.65 Browning Xtreme Defender|7.65x17mm
+9x19 Libra Snail|9x19mm
+9x19 Xtreme Penetrator P+|9x19mm
+9x19 FMJ|9x19mm
+9x19 Tracer|9x19mm
+9x19 HP|9x19mm
+12GA SST Sabot Slug|12 Gauge
+12GA FC 00 Buckshot|12 Gauge
+12GA 00 Buckshot|12 Gauge
+12GA Slug|12 Gauge`,
+    medical:`Bandage|Scratches & grazes
+M.F.A.T Tourniquet|Stops bleeding
+Small Blood Bag|Restores blood
+Painkillers (Meloxicam)|Pain & coughing
+Splint|Broken bones
+Suture Kit|Internal damage
+Charcoal|Intoxication
+Potassium Iodide|Radiation`,
+    gear:`Modular Operator Carrier Gen II|Body armor · NIJ IIIA
+CZ 4M Lancer|Body armor · NIJ III`,
+    food:``,
+    attachment:``
+  };
+  const CATS=[
+    {id:"weapon",name:"Weapons"},{id:"ammo",name:"Ammo"},{id:"attachment",name:"Attachments"},
+    {id:"gear",name:"Gear"},{id:"medical",name:"Medical"},{id:"food",name:"Food"}
+  ];
+  const ITEMS=[];
+  CATS.forEach(c=>CATALOG[c.id].split("\n").filter(Boolean).forEach(line=>{const [name,sub]=line.split("|");ITEMS.push({id:c.id+":"+name,cat:c.id,name,sub:sub||""});}));
+
   function freshHideout(){const rm={};ROOMS.forEach(x=>rm[x.id]=0);const st={};STATIONS.forEach(x=>st[x.id]=0);return {rooms:rm,stations:st,custom:[]};}
   const KEY="gzw-field-log-v1";
 
   // One record set per faction; R.faction picks the active one, S points at it
   function fresh(){
     const v={};VENDORS.forEach(x=>v[x.id]={lvl:1,done:0,total:0});
-    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],hideout:freshHideout()};
+    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],hideout:freshHideout(),items:{},customItems:[]};
   }
   function freshRoot(){const p={};Object.keys(FACTIONS).forEach(f=>p[f]=fresh());return {v:2,faction:"LRI",objFilter:"All",profiles:p};}
   let R=freshRoot(), S=R.profiles.LRI;
@@ -363,7 +547,7 @@ form.op .full{grid-column:1/-1}
   function setSync(on,txt){syncEl.classList.toggle("on",on);syncEl.querySelector("span").textContent=txt;}
   function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
   function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(e){}}
-  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];const h=(d&&d.hideout)||{};const fh=freshHideout();o.hideout={rooms:Object.assign(fh.rooms,h.rooms||{}),stations:Object.assign(fh.stations,h.stations||{}),custom:Array.isArray(h.custom)?h.custom:[]};delete o.faction;delete o.objFilter;return o;}
+  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];const h=(d&&d.hideout)||{};const fh=freshHideout();o.hideout={rooms:Object.assign(fh.rooms,h.rooms||{}),stations:Object.assign(fh.stations,h.stations||{}),custom:Array.isArray(h.custom)?h.custom:[]};if(!o.items||typeof o.items!=="object")o.items={};if(!Array.isArray(o.customItems))o.customItems=[];delete o.faction;delete o.objFilter;return o;}
   function merge(d){
     const root=freshRoot(); d=d||{};
     root.faction=FACTIONS[d.faction]?d.faction:"LRI";
@@ -437,7 +621,7 @@ form.op .full{grid-column:1/-1}
     $("#sKills").textContent=ops.reduce((a,o)=>a+(o.kills||0),0);
     $("#sTasks").textContent=VENDORS.reduce((a,v)=>a+(S.vendors[v.id].done||0),0);
 
-    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout();
+    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout(); renderItems();
   }
 
   function renderHQVendors(){
@@ -545,6 +729,54 @@ form.op .full{grid-column:1/-1}
     $("#hBar").style.width=pct+"%";
   }
 
+  function allItems(){return ITEMS.concat(S.customItems.map(c=>({id:"custom:"+c.id,cat:c.cat,name:c.name,sub:c.sub||"Added by you",custom:c})));}
+  function renderItems(){
+    const all=allItems(), st=S.items;
+    $("#iOwned").textContent=Object.values(st).filter(v=>v==="own").length;
+    $("#iWanted").textContent=Object.values(st).filter(v=>v==="want").length;
+    $("#iTotal").textContent=all.length;
+    const cats=$("#iCats"); cats.replaceChildren();
+    CATS.forEach(c=>{
+      const n=all.filter(i=>i.cat===c.id).length;
+      const b=el("button",null,c.name); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(IV.cat===c.id));
+      b.append(el("small",null,String(n)));
+      b.onclick=()=>{IV.cat=c.id;renderItems();};
+      cats.append(b);
+    });
+    const q=IV.q.trim().toLowerCase();
+    // a search looks across every category
+    let list=all.filter(i=>q?(i.name+" "+i.sub).toLowerCase().includes(q):i.cat===IV.cat);
+    if(IV.show!=="all")list=list.filter(i=>st[i.id]===IV.show);
+    const box=$("#iList"); box.replaceChildren();
+    if(!list.length){
+      const catName=CATS.find(c=>c.id===IV.cat).name;
+      box.append(el("div","empty",q?"NOTHING MATCHES \""+IV.q.toUpperCase()+"\".":IV.show!=="all"?"NOTHING MARKED "+(IV.show==="own"?"OWNED":"WANTED")+" IN "+catName.toUpperCase()+" YET.":"NO "+catName.toUpperCase()+" LISTED YET. Add the ones you find with the box below."));
+      return;
+    }
+    const groups=new Map();
+    list.forEach(i=>{const g=q?CATS.find(c=>c.id===i.cat).name:(i.cat==="weapon"?i.sub.split(" · ")[0]:i.cat==="ammo"?i.sub:i.cat==="gear"?i.sub.split(" · ")[0]:CATS.find(c=>c.id===i.cat).name);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(i);});
+    groups.forEach((items,g)=>{
+      const gb=el("div","igroup");
+      const owned=items.filter(i=>st[i.id]==="own").length;
+      const gh=el("div","gh"); gh.append(el("span",null,g),el("span",null,owned+"/"+items.length)); gb.append(gh);
+      items.forEach(i=>{
+        const s=st[i.id]||"";
+        const row=el("div","it"); row.dataset.s=s;
+        const btn=el("button","it"); btn.type="button"; btn.dataset.s=s; btn.style.borderTop="0"; btn.style.padding="0"; btn.style.minHeight="0";
+        btn.setAttribute("aria-label",i.name+": "+(s==="own"?"owned":s==="want"?"wanted":"not marked")+". Tap to change.");
+        const nm=el("span","nm",i.name);
+        const sub=i.cat==="weapon"?i.sub.split(" · ")[1]:i.cat==="ammo"?"":i.cat==="gear"?(i.sub.split(" · ")[1]||""):i.sub;
+        if(q)nm.append(el("small",null,i.sub)); else if(sub)nm.append(el("small",null,sub));
+        btn.append(nm,el("span","badge",s==="own"?"OWN":s==="want"?"WANT":"—"));
+        btn.onclick=()=>{const n=s===""?"want":s==="want"?"own":"";if(n)st[i.id]=n;else delete st[i.id];save();renderItems();};
+        row.append(btn);
+        if(i.custom){const x=el("button","rm","✕");x.type="button";x.setAttribute("aria-label","Remove "+i.name);x.onclick=()=>{S.customItems=S.customItems.filter(c=>c!==i.custom);delete st[i.id];save();renderItems();};row.append(x);}
+        gb.append(row);
+      });
+      box.append(gb);
+    });
+  }
+
   function renderObjs(){
     const cats=["All","Task","Gear","Key","Other"];
     const f=$("#objFilters"); f.replaceChildren();
@@ -575,6 +807,7 @@ form.op .full{grid-column:1/-1}
   $("#cash").onblur=render;
 
   let outcome="EXFIL";
+  const IV={cat:"weapon",q:"",show:"all"};
   document.querySelectorAll("#opOutcome button").forEach(b=>b.onclick=()=>{outcome=b.dataset.v;document.querySelectorAll("#opOutcome button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
@@ -582,6 +815,14 @@ form.op .full{grid-column:1/-1}
     S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe});
     $("#opZone").value="";$("#opKills").value="0";$("#opNote").value="";
     save();render();
+  });
+  $("#iQ").addEventListener("input",e=>{IV.q=e.target.value;renderItems();});
+  document.querySelectorAll("#iShow button").forEach(b=>b.onclick=()=>{IV.show=b.dataset.v;document.querySelectorAll("#iShow button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderItems();});
+  $("#iForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const t=$("#iText").value.trim(); if(!t)return;
+    S.customItems.push({id:Date.now().toString(36),cat:IV.cat,name:t,sub:$("#iSub").value.trim()});
+    $("#iText").value="";$("#iSub").value=""; save(); renderItems();
   });
   $("#hForm").addEventListener("submit",e=>{
     e.preventDefault();

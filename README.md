@@ -7,6 +7,7 @@ A phone-first progress tracker for **Gray Zone Warfare**, with military styling 
 - **Vendors:** loyalty level (1–5) and tasks done / total for Handshake, Gunny, Lab Rat, Banshee, Artisan and Turncoat
 - **Ops:** log each deployment with area, outcome (EXFIL / KIA / MIA), kills, mode and notes
 - **Hideout:** Utility Room, Laboratory and Electronics Workshop levels (1–3), generator power, a tick-list of every station, and your own extra stations
+- **Items:** searchable list of weapons (49), ammo (64), medical, gear, food and attachments; mark each as WANT or OWN, and add anything missing
 - **Goals:** checklist for tasks, gear and keys, with a wipe reset that keeps your deploy history
 - **Separate records per faction:** LRI, MSS and CSI each keep their own callsign, level, wipe, balance, vendors, deploy log and goals
 - Installable on your home screen and works offline. Progress is saved on your device.
