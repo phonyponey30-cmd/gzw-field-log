@@ -865,7 +865,12 @@ CZ 4M Lancer|Body armor · NIJ III`,
 </script>
 
 <script>
-if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  // when a new version takes over, reload once so it shows straight away
+  let reloaded=false;
+  if(navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload();}});}
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+}
 // keep theme-color in sync with faction
 new MutationObserver(()=>{const m=document.querySelector('meta[name="theme-color"]');m.content=getComputedStyle(document.body).backgroundColor;}).observe(document.documentElement,{attributes:true,attributeFilter:["data-faction"]});
 </script>
