@@ -33,6 +33,7 @@
 :root[data-faction="CSI"]{ --bg:#151011; --panel:#201718; --panel-2:#2a1d1f; --line:#45292c; --accent:#d4483f; --accent-ink:#fff4f2; --accent-dim:#6a2420; }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:17px; line-height:1.35;
@@ -68,8 +69,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .fac[aria-pressed="true"] .code,.fac[aria-pressed="true"] .nm,.fac[aria-pressed="true"] .rec{color:var(--accent-ink)}
 
 /* Tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs button{background:none;border:0;padding:10px 4px 12px;min-height:60px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs button{background:none;border:0;padding:10px 2px 12px;min-height:60px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
 nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 @media (min-width:700px){nav.tabs{max-width:640px;margin:0 auto;bottom:16px;border:1px solid var(--line)}}
@@ -157,6 +158,26 @@ form.op .full{grid-column:1/-1}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
 .filters button{background:var(--panel);border:1px solid var(--line);padding:9px 14px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
 .filters button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.hq-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.room{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+.room.off{opacity:.92}
+.room .rh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.room .rn{font-family:var(--f-display);font-size:1.15rem;letter-spacing:.04em}
+.room .rl{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.pips{display:flex;gap:5px;align-items:center}
+.pips button{width:40px;height:34px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.pips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pips button.zero{width:auto;padding:0 10px;font-size:.66rem;letter-spacing:.08em}
+.st{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px dashed var(--line);min-height:52px}
+.st:first-of-type{border-top:0}
+.st .sn{flex:1;min-width:0}
+.st .sn b{display:block;font-weight:600;overflow-wrap:anywhere}
+.st .sn small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.03em}
+.st.done .sn b{color:var(--accent)}
+.st .tog{width:26px;height:26px;border:2px solid var(--accent);flex:none;display:grid;place-content:center;background:transparent;padding:0}
+.st .tog.on::after{content:"";width:12px;height:12px;background:var(--accent);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%)}
+.st .x{background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:40px;min-height:40px}
+.locked{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em;padding:10px 12px}
 .foot{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);letter-spacing:.06em;text-align:center;line-height:1.6}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.brand h1{font-size:1.3rem}.fac{padding:6px 2px 5px}.fac .nm{display:none}.fac .code{font-size:1.2rem}.tag{padding:14px 14px 14px 38px}.tag::before{left:13px}.tag .lvl .num{font-size:2.2rem}}
@@ -247,6 +268,24 @@ form.op .full{grid-column:1/-1}
     <div id="opLog" class="log"></div>
   </section>
 
+  <!-- Hideout -->
+  <section class="view" id="v-hideout" hidden>
+    <div class="hq-sum">
+      <div class="stat"><span class="n" id="hRooms">0/3</span><span class="label">Rooms built</span></div>
+      <div class="stat"><span class="n" id="hStations">0/0</span><span class="label">Stations</span></div>
+      <div class="stat"><span class="n" id="hPower">0 kW</span><span class="label">Power</span></div>
+    </div>
+    <div class="bar"><i id="hBar" style="width:0%"></i></div>
+    <div id="hideoutList" class="log"></div>
+    <h2>Other Equipment</h2>
+    <div id="hOther" class="log"></div>
+    <form class="add" id="hForm" autocomplete="off">
+      <input id="hText" placeholder="Add a station that isn't listed" maxlength="40" aria-label="New hideout station">
+      <select id="hRoom" aria-label="Room" style="background:var(--panel);border:1px solid var(--line);padding:0 6px"><option value="utility">Utility</option><option value="lab">Lab</option><option value="elec">Electronics</option><option value="other" selected>Other</option></select>
+      <button class="btn" type="submit" style="padding:10px 14px">ADD</button>
+    </form>
+  </section>
+
   <!-- Objectives -->
   <section class="view" id="v-obj" hidden>
     <h2>Objectives</h2>
@@ -269,6 +308,7 @@ form.op .full{grid-column:1/-1}
   <button role="tab" data-v="hq" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>HQ</button>
   <button role="tab" data-v="vendors" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M8 7a4 4 0 018 0"/></svg>Vendors</button>
   <button role="tab" data-v="ops" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Ops</button>
+  <button role="tab" data-v="hideout" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7M7 16h10"/></svg>Hideout</button>
   <button role="tab" data-v="obj" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 12l3 3 5-6"/></svg>Goals</button>
 </nav>
 
@@ -284,12 +324,35 @@ form.op .full{grid-column:1/-1}
     {id:"turncoat",name:"Turncoat",role:"Black market"}
   ];
   const MAXLVL=5;
+  // Hideout (added in update 0.5). Rooms go to Lv 3; 0 = not built yet.
+  const ROOMS=[
+    {id:"utility",name:"Utility Room",role:"Power for the hideout"},
+    {id:"lab",name:"Laboratory",role:"Chemicals, meds, contraband"},
+    {id:"elec",name:"Electronics Workshop",role:"Electronics, hacking tools"}
+  ];
+  const ROOM_MAX=3;
+  const STATIONS=[
+    {id:"generator",room:"utility",name:"Generator",perk:"Power · 9 kW Lv1 / 18 kW Lv2",lvls:3},
+    {id:"firepit",room:"lab",name:"Open Fire Pit",perk:"+1 Heat Control"},
+    {id:"drums",room:"lab",name:"Plastic Drums",perk:"+1 Extraction & Reaction"},
+    {id:"oiltank",room:"lab",name:"Oil Tank",perk:"+2 Extraction & Reaction · needs Heat Control"},
+    {id:"clothfilter",room:"lab",name:"Cloth Sheet Filter",perk:"+1 Filtration & Processing"},
+    {id:"glassset",room:"lab",name:"Basic Glass Set",perk:"+1 Analysis & Precision"},
+    {id:"phmeter",room:"lab",name:"PH Meter",perk:"+3 Analysis & Precision"},
+    {id:"pcrig",room:"elec",name:"Scavenged PC Rig",perk:"+1 Compute Capacity"},
+    {id:"firmware",room:"elec",name:"Leaked Military Firmware",perk:"+2 Compute Capacity"},
+    {id:"elecbench",room:"elec",name:"Basic Electronics Bench",perk:"+1 Electronics Capability"},
+    {id:"tooling",room:"other",name:"Manual Tooling Rig",perk:"+1 Mechanical Engineering"},
+    {id:"crate",room:"other",name:"Salvaged Wooden Crate",perk:"+1 Storage Capacity"}
+  ];
+  const GEN_KW={0:0,1:9,2:18};
+  function freshHideout(){const rm={};ROOMS.forEach(x=>rm[x.id]=0);const st={};STATIONS.forEach(x=>st[x.id]=0);return {rooms:rm,stations:st,custom:[]};}
   const KEY="gzw-field-log-v1";
 
   // One record set per faction; R.faction picks the active one, S points at it
   function fresh(){
     const v={};VENDORS.forEach(x=>v[x.id]={lvl:1,done:0,total:0});
-    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[]};
+    return {callsign:"",level:1,wipe:1,cash:"",vendors:v,ops:[],objs:[],hideout:freshHideout()};
   }
   function freshRoot(){const p={};Object.keys(FACTIONS).forEach(f=>p[f]=fresh());return {v:2,faction:"LRI",objFilter:"All",profiles:p};}
   let R=freshRoot(), S=R.profiles.LRI;
@@ -300,7 +363,7 @@ form.op .full{grid-column:1/-1}
   function setSync(on,txt){syncEl.classList.toggle("on",on);syncEl.querySelector("span").textContent=txt;}
   function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
   function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(R));}catch(e){}}
-  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];delete o.faction;delete o.objFilter;return o;}
+  function mergeProfile(d){const o=Object.assign(fresh(),d||{});const f=fresh();VENDORS.forEach(x=>{o.vendors[x.id]=Object.assign(f.vendors[x.id],(d&&d.vendors&&d.vendors[x.id])||{});});if(!Array.isArray(o.ops))o.ops=[];if(!Array.isArray(o.objs))o.objs=[];const h=(d&&d.hideout)||{};const fh=freshHideout();o.hideout={rooms:Object.assign(fh.rooms,h.rooms||{}),stations:Object.assign(fh.stations,h.stations||{}),custom:Array.isArray(h.custom)?h.custom:[]};delete o.faction;delete o.objFilter;return o;}
   function merge(d){
     const root=freshRoot(); d=d||{};
     root.faction=FACTIONS[d.faction]?d.faction:"LRI";
@@ -374,7 +437,7 @@ form.op .full{grid-column:1/-1}
     $("#sKills").textContent=ops.reduce((a,o)=>a+(o.kills||0),0);
     $("#sTasks").textContent=VENDORS.reduce((a,v)=>a+(S.vendors[v.id].done||0),0);
 
-    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs();
+    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout();
   }
 
   function renderHQVendors(){
@@ -431,6 +494,57 @@ form.op .full{grid-column:1/-1}
     });
   }
 
+  function stationRow(name,perk,built,onToggle,onDelete){
+    const r=el("div","st"+(built?" done":""));
+    const t=el("button","tog"+(built?" on":"")); t.type="button"; t.setAttribute("aria-pressed",String(!!built)); t.setAttribute("aria-label",(built?"Mark not built: ":"Mark built: ")+name);
+    t.onclick=onToggle;
+    const n=el("div","sn"); n.append(el("b",null,name)); if(perk)n.append(el("small",null,perk));
+    r.append(t,n);
+    if(onDelete){const x=el("button","x","✕");x.type="button";x.setAttribute("aria-label","Remove "+name);x.onclick=onDelete;r.append(x);}
+    return r;
+  }
+  function renderHideout(){
+    const H=S.hideout;
+    const list=$("#hideoutList"); list.replaceChildren();
+    let built=0,total=0;
+    ROOMS.forEach(rm=>{
+      const lv=H.rooms[rm.id]||0;
+      const c=el("div","room"+(lv?"":" off"));
+      const h=el("div","rh");
+      const t=el("div"); t.append(el("div","rn",rm.name),el("div","rl",lv?"Level "+lv+" / "+ROOM_MAX+" · "+rm.role:"Not built · "+rm.role));
+      const pips=el("div","pips"); pips.setAttribute("role","group"); pips.setAttribute("aria-label",rm.name+" level");
+      const z=el("button","zero"+(lv===0?" on":""),"NONE"); z.type="button"; z.setAttribute("aria-label",rm.name+" not built"); z.onclick=()=>{H.rooms[rm.id]=0;save();render();}; pips.append(z);
+      for(let k=1;k<=ROOM_MAX;k++){const b=el("button",k<=lv?"on":"","L"+k);b.type="button";b.setAttribute("aria-label",rm.name+" level "+k);b.onclick=()=>{H.rooms[rm.id]=k;save();render();};pips.append(b);}
+      h.append(t,pips); c.append(h);
+      const sts=STATIONS.filter(s=>s.room===rm.id), cust=H.custom.filter(s=>s.room===rm.id);
+      if(rm.id==="utility"){
+        // generator has levels instead of a tick
+        const g=STATIONS.find(s=>s.id==="generator"); const gl=H.stations.generator||0;
+        const row=el("div","st"+(gl?" done":""));
+        const n=el("div","sn"); n.append(el("b",null,"Generator"),el("small",null,gl?("Lv "+gl+(GEN_KW[gl]!=null?" · "+GEN_KW[gl]+" kW":"")):"Not built · 9 kW at Lv1, 18 kW at Lv2"));
+        const gp=el("div","pips");
+        for(let k=0;k<=g.lvls;k++){const b=el("button",(k===0?"zero ":"")+(k===gl||(k&&k<=gl)?"on":""),k===0?"OFF":"L"+k);b.type="button";b.setAttribute("aria-label","Generator "+(k?"level "+k:"not built"));b.onclick=()=>{H.stations.generator=k;save();render();};gp.append(b);}
+        row.append(n,gp); c.append(row); total++; if(gl)built++;
+      }
+      sts.filter(s=>s.id!=="generator").forEach(s=>{total++;if(H.stations[s.id])built++;c.append(stationRow(s.name,s.perk,H.stations[s.id],()=>{H.stations[s.id]=H.stations[s.id]?0:1;save();render();}));});
+      cust.forEach(s=>{total++;if(s.built)built++;c.append(stationRow(s.name,"Added by you",s.built,()=>{s.built=!s.built;save();render();},()=>{H.custom=H.custom.filter(x=>x!==s);save();render();}));});
+      list.append(c);
+    });
+    const other=$("#hOther"); other.replaceChildren();
+    const oc=el("div","room");
+    STATIONS.filter(s=>s.room==="other").forEach(s=>{total++;if(H.stations[s.id])built++;oc.append(stationRow(s.name,s.perk,H.stations[s.id],()=>{H.stations[s.id]=H.stations[s.id]?0:1;save();render();}));});
+    H.custom.filter(s=>s.room==="other").forEach(s=>{total++;if(s.built)built++;oc.append(stationRow(s.name,"Added by you",s.built,()=>{s.built=!s.built;save();render();},()=>{H.custom=H.custom.filter(x=>x!==s);save();render();}));});
+    other.append(oc);
+    const roomsBuilt=ROOMS.filter(x=>H.rooms[x.id]>0).length;
+    const roomLv=ROOMS.reduce((a,x)=>a+(H.rooms[x.id]||0),0);
+    $("#hRooms").textContent=roomsBuilt+"/"+ROOMS.length;
+    $("#hStations").textContent=built+"/"+total;
+    const gl=H.stations.generator||0;
+    $("#hPower").textContent=GEN_KW[gl]!=null?GEN_KW[gl]+" kW":"Lv"+gl;
+    const pct=Math.round((roomLv/(ROOMS.length*ROOM_MAX)*0.5+(total?built/total:0)*0.5)*100);
+    $("#hBar").style.width=pct+"%";
+  }
+
   function renderObjs(){
     const cats=["All","Task","Gear","Key","Other"];
     const f=$("#objFilters"); f.replaceChildren();
@@ -469,6 +583,12 @@ form.op .full{grid-column:1/-1}
     $("#opZone").value="";$("#opKills").value="0";$("#opNote").value="";
     save();render();
   });
+  $("#hForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const t=$("#hText").value.trim(); if(!t)return;
+    S.hideout.custom.push({name:t,room:$("#hRoom").value,built:false});
+    $("#hText").value=""; save(); render();
+  });
   $("#objForm").addEventListener("submit",e=>{
     e.preventDefault();
     const t=$("#objText").value.trim(); if(!t)return;
@@ -479,10 +599,10 @@ form.op .full{grid-column:1/-1}
   // wipe reset with in-page confirm
   function resetHandler(){
     const box=$("#resetBox"); box.replaceChildren();
-    box.append(el("span","label","Reset "+R.faction+" level, vendors, cash and goals for a new wipe? Its deploy log is kept. Other factions are not touched."));
+    box.append(el("span","label","Reset "+R.faction+" level, vendors, cash, hideout and goals for a new wipe? Its deploy log is kept. Other factions are not touched."));
     const yes=el("button","btn","CONFIRM WIPE"); yes.type="button"; yes.style.padding="10px 14px";
     const no=el("button","btn ghost","CANCEL"); no.type="button"; no.style.minHeight="42px";
-    yes.onclick=()=>{const f=fresh();S.level=1;S.cash="";S.vendors=f.vendors;S.objs=[];S.wipe+=1;save();restoreReset();render();};
+    yes.onclick=()=>{const f=fresh();S.level=1;S.cash="";S.vendors=f.vendors;S.objs=[];S.hideout=freshHideout();S.wipe+=1;save();restoreReset();render();};
     no.onclick=restoreReset;
     box.append(yes,no);
   }
