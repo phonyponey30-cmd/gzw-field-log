@@ -5,7 +5,7 @@ const GZMC = {
   CLIENT_ID: "1576449065728610306",          // Discord Developer Portal → your app → OAuth2 → Client ID
   GUILD_ID: "1571531703669760131",           // Right-click the GZMC server → Copy Server ID
   VERIFIED_ROLE_ID: "1571539840854523945",     // Server Settings → Roles → right-click Verified → Copy Role ID (leave empty to only require membership)
-  INVITE_URL: "",           // e.g. https://discord.gg/xxxxxxx
+  INVITE_URL: "https://discord.gg/PZNbg6rMbK",         // e.g. https://discord.gg/xxxxxxx
   RECHECK_DAYS: 7
 };
 
