@@ -126,7 +126,8 @@ form.op .full{grid-column:1/-1}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);padding:9px 10px;width:100%;min-width:0;border-radius:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
-.seg button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:12px 4px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.1em}
+.seg{grid-template-columns:1.9fr 1fr 1fr}
+.seg button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:12px 4px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"][data-v="EXFIL"]{background:var(--good);color:#0d1408}
 .seg button[aria-pressed="true"][data-v="KIA"]{background:var(--bad);color:#fff}
@@ -315,7 +316,7 @@ form.op .full{grid-column:1/-1}
         <datalist id="locs"></datalist></div>
       <div class="field full"><span class="label">Outcome</span>
         <div class="seg" id="opOutcome" role="group" aria-label="Outcome">
-          <button type="button" data-v="EXFIL" aria-pressed="true">EXFIL</button>
+          <button type="button" data-v="EXFIL" aria-pressed="true">SAFE LOG OFF</button>
           <button type="button" data-v="KIA" aria-pressed="false">KIA</button>
           <button type="button" data-v="MIA" aria-pressed="false">MIA</button>
         </div>
@@ -718,7 +719,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
     S.ops.slice(0,limit).forEach(o=>{
       const e=el("div","entry"); e.dataset.o=o.out;
       const b=el("div","body");
-      const t=el("div","t",o.zone+(o.loc?" · "+o.loc:"")); const p=el("span","pill",o.out);
+      const t=el("div","t",o.zone+(o.loc?" · "+o.loc:"")); const p=el("span","pill",o.out==="EXFIL"?"SAFE LOG OFF":o.out);
       p.style.color=o.out==="EXFIL"?"var(--good)":o.out==="KIA"?"var(--bad)":"var(--warn)"; t.append(p);
       b.append(t,el("div","m",fmtDate(o.t)+" · "+o.mode+" · "+opStat(o)+" · "+o.fac+" W"+o.wipe));
       const names=(o.party||[]).map(id=>(S.squad.find(m=>m.id===id)||{}).name).filter(Boolean);
@@ -883,7 +884,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
       const c=el("div","mate");
       c.append(el("div","av",(m.name.trim()[0]||"?").toUpperCase()));
       const mn=el("div","mn"); mn.append(el("b",null,m.name));
-      mn.append(el("small",null,n?(n+" RAID"+(n>1?"S":"")+" · "+Math.round(ex/n*100)+"% EXFIL · "+money(sold)+" SOLD"):"NO RAIDS LOGGED TOGETHER YET"));
+      mn.append(el("small",null,n?(n+" RAID"+(n>1?"S":"")+" · "+Math.round(ex/n*100)+"% SAFE LOG OFF · "+money(sold)+" SOLD"):"NO RAIDS LOGGED TOGETHER YET"));
       if(last)mn.append(el("small",null,"LAST: "+fmtDate(last)));
       const x=el("button","x","✕"); x.type="button"; x.setAttribute("aria-label","Remove "+m.name+" from roster");
       x.onclick=()=>{ if(x.dataset.arm){S.squad=S.squad.filter(q=>q!==m);party.delete(m.id);save();render();} else {x.dataset.arm="1";x.textContent="DEL?";x.style.color="var(--bad)";setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent="✕";x.style.color="";}},2500);} };
