@@ -127,6 +127,16 @@ form.op .full{grid-column:1/-1}
 .field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);padding:9px 10px;width:100%;min-width:0;border-radius:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
 .seg{grid-template-columns:1.9fr 1fr 1fr}
+.outrow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.outrow{flex-wrap:nowrap}
+.outrow .seg{flex:1 1 0;min-width:0}
+.outrow .seg button{font-size:.68rem;letter-spacing:.02em;padding-inline:2px}
+@media (max-width:330px){.outrow{flex-wrap:wrap}.outrow .seg{flex:1 1 100%}}
+.gl{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);padding:0 9px;min-height:44px;flex:0 0 auto;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.02em;white-space:nowrap}
+.gl input{appearance:none;width:22px;height:22px;border:2px solid var(--bad);margin:0;flex:none;display:grid;place-content:center;background:transparent}
+.gl input:checked{background:var(--bad)}
+.gl input:checked::after{content:"";width:12px;height:12px;background:#fff;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%)}
+.gl:has(input:checked){border-color:var(--bad);color:var(--bad)}
 .seg button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:12px 4px;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"][data-v="EXFIL"]{background:var(--good);color:#0d1408}
@@ -315,11 +325,12 @@ form.op .full{grid-column:1/-1}
         <input id="opLoc" list="locs" placeholder="Pick or type" maxlength="40" disabled>
         <datalist id="locs"></datalist></div>
       <div class="field full"><span class="label">Outcome</span>
-        <div class="seg" id="opOutcome" role="group" aria-label="Outcome">
+        <div class="outrow"><div class="seg" id="opOutcome" role="group" aria-label="Outcome">
           <button type="button" data-v="EXFIL" aria-pressed="true">SAFE LOG OFF</button>
           <button type="button" data-v="KIA" aria-pressed="false">KIA</button>
           <button type="button" data-v="MIA" aria-pressed="false">MIA</button>
         </div>
+        <label class="gl"><input type="checkbox" id="opGear"><span>GEAR LOST</span></label></div>
       </div>
       <div class="field"><label class="label" for="opLoot">Loot amount $</label><input id="opLoot" type="number" min="0" inputmode="numeric" value="0"></div>
       <div class="field"><label class="label" for="opSold">Sold earnings $</label><input id="opSold" type="number" min="0" inputmode="numeric" value="0"></div>
@@ -721,6 +732,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
       const b=el("div","body");
       const t=el("div","t",o.zone+(o.loc?" · "+o.loc:"")); const p=el("span","pill",o.out==="EXFIL"?"SAFE LOG OFF":o.out);
       p.style.color=o.out==="EXFIL"?"var(--good)":o.out==="KIA"?"var(--bad)":"var(--warn)"; t.append(p);
+      if(o.gear){const g=el("span","pill","GEAR LOST");g.style.color="var(--bad)";t.append(g);}
       b.append(t,el("div","m",fmtDate(o.t)+" · "+o.mode+" · "+opStat(o)+" · "+o.fac+" W"+o.wipe));
       const names=(o.party||[]).map(id=>(S.squad.find(m=>m.id===id)||{}).name).filter(Boolean);
       b.append(el("div","m",names.length?"SQUAD · "+names.join(", "):"SOLO"));
@@ -954,8 +966,8 @@ CZ 4M Lancer|Body armor · NIJ III`,
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
     const zone=$("#opZone").value; if(!zone)return; const loc=$("#opLoc").value.trim();
-    S.ops.unshift({t:Date.now(),zone,loc,out:outcome,tasks:clampInt($("#opTasks").value,0,999),loot:clampInt($("#opLoot").value,0,999999999),sold:clampInt($("#opSold").value,0,999999999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
-    $("#opZone").value="";$("#opZone").dispatchEvent(new Event("change"));$("#opLoot").value="0";$("#opTasks").value="0";$("#opSold").value="0";$("#opNote").value="";
+    S.ops.unshift({t:Date.now(),zone,loc,out:outcome,gear:$("#opGear").checked,tasks:clampInt($("#opTasks").value,0,999),loot:clampInt($("#opLoot").value,0,999999999),sold:clampInt($("#opSold").value,0,999999999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
+    $("#opZone").value="";$("#opZone").dispatchEvent(new Event("change"));$("#opLoot").value="0";$("#opTasks").value="0";$("#opGear").checked=false;$("#opSold").value="0";$("#opNote").value="";
     save();render();
   });
   $("#iQ").addEventListener("input",e=>{IV.q=e.target.value;renderItems();});

@@ -5,7 +5,7 @@ A phone-first progress tracker for **Gray Zone Warfare**, with military styling 
 ## Features
 - **HQ:** callsign dog tag, operator level, wipe number, money balance, survival rate, total sold and tasks completed
 - **Vendors:** loyalty level (1–5) and tasks done / total for Handshake, Gunny, Lab Rat, Banshee, Artisan and Turncoat
-- **Ops:** log each deployment with area, location, outcome (SAFE LOG OFF / KIA / MIA), loot amount, sold earnings, mode and notes
+- **Ops:** log each deployment with area, location, outcome (SAFE LOG OFF / KIA / MIA) and a Gear lost tick, loot amount, sold earnings, mode and notes
 - **Party log:** tick which squadmates you played with on each raid; the Squad Roster shows raids together, safe log off rate, sold earnings and last played for each person
 - **Quick update:** the QUICK button in the header opens level, money (±1K / ±10K) and vendor loyalty controls from any tab, for updating in seconds between raids
 - **Hideout:** Utility Room, Laboratory and Electronics Workshop levels (1–3), generator power, a tick-list of every station, and your own extra stations
