@@ -324,6 +324,7 @@ form.op .full{grid-column:1/-1}
       <div class="field"><label class="label" for="opSold">Sold earnings $</label><input id="opSold" type="number" min="0" inputmode="numeric" value="0"></div>
       <div class="field"><label class="label" for="opMode">Mode</label>
         <select id="opMode"><option>PvE</option><option>PvEvP</option></select></div>
+      <div class="field"><label class="label" for="opTasks">Mission tasks done</label><input id="opTasks" type="number" min="0" inputmode="numeric" value="0"></div>
       <div class="field full"><span class="label">Party · tap who you played with</span>
         <div class="party" id="opParty" role="group" aria-label="Party members"></div>
         <div class="addmate"><input id="mateName" maxlength="24" placeholder="Add squadmate (Discord or in-game name)" aria-label="New squadmate name"><button class="btn ghost" id="mateAdd" type="button">ADD</button></div>
@@ -647,7 +648,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function money(n){return "$"+Number(n||0).toLocaleString();}
   // older raids logged kills; show those as they were
-  function opStat(o){return (o.loot==null&&o.sold==null)?(o.kills||0)+" KILLS":"LOOT "+money(o.loot)+" · SOLD "+money(o.sold);}
+  function opStat(o){return ((o.loot==null&&o.sold==null)?(o.kills||0)+" KILLS":"LOOT "+money(o.loot)+" · SOLD "+money(o.sold))+(o.tasks?" · "+o.tasks+" TASK"+(o.tasks>1?"S":""):"");}
   function fmtDate(t){const d=new Date(t);return d.toLocaleDateString(undefined,{day:"2-digit",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});}
   function clampInt(v,min,max){v=parseInt(v,10);if(isNaN(v))v=min;return Math.max(min,Math.min(max,v));}
 
@@ -952,8 +953,8 @@ CZ 4M Lancer|Body armor · NIJ III`,
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
     const zone=$("#opZone").value; if(!zone)return; const loc=$("#opLoc").value.trim();
-    S.ops.unshift({t:Date.now(),zone,loc,out:outcome,loot:clampInt($("#opLoot").value,0,999999999),sold:clampInt($("#opSold").value,0,999999999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
-    $("#opZone").value="";$("#opZone").dispatchEvent(new Event("change"));$("#opLoot").value="0";$("#opSold").value="0";$("#opNote").value="";
+    S.ops.unshift({t:Date.now(),zone,loc,out:outcome,tasks:clampInt($("#opTasks").value,0,999),loot:clampInt($("#opLoot").value,0,999999999),sold:clampInt($("#opSold").value,0,999999999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
+    $("#opZone").value="";$("#opZone").dispatchEvent(new Event("change"));$("#opLoot").value="0";$("#opTasks").value="0";$("#opSold").value="0";$("#opNote").value="";
     save();render();
   });
   $("#iQ").addEventListener("input",e=>{IV.q=e.target.value;renderItems();});
