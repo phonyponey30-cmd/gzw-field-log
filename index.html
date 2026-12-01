@@ -216,6 +216,28 @@ form.op .full{grid-column:1/-1}
 .mate .mn b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
 .mate .mn small{display:block;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.03em}
 .mate .x{background:none;border:0;color:var(--muted);font-family:var(--f-mono);min-width:44px;min-height:44px}
+.hbtns{display:flex;align-items:center;gap:10px}
+.qbtn{background:var(--accent);color:var(--accent-ink);border:0;min-height:40px;padding:0 14px;font-family:var(--f-display);font-size:.95rem;letter-spacing:.08em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.qbtn[aria-expanded="true"]{background:var(--panel-2);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.quick{margin-top:10px;background:var(--panel);border:1px solid var(--line);padding:10px;max-height:62vh;max-height:62dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qrow .label{flex:none}
+.qstep{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--bg)}
+.qstep button{background:none;border:0;width:48px;height:44px;font-family:var(--f-mono);font-size:1.2rem;color:var(--accent)}
+.qstep button:active{background:var(--accent-dim)}
+.qstep .v{min-width:44px;text-align:center;font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.qmoney{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qmoney button{background:var(--bg);border:1px solid var(--line);min-height:44px;font-family:var(--f-mono);font-size:.82rem;letter-spacing:.04em}
+.qmoney button.plus{color:var(--good)}.qmoney button.minus{color:var(--bad)}
+.qmoney button:active{background:var(--accent-dim)}
+.qcash{display:flex;align-items:center;gap:8px;width:100%}
+.qcash input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);padding:9px 10px;font-family:var(--f-mono);font-size:1.15rem}
+.qv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qv .vc{background:var(--bg);border:1px solid var(--line);padding:6px 8px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.qv .vc b{font-family:var(--f-display);font-weight:400;font-size:.95rem;letter-spacing:.04em}
+.qv .qstep button{width:100%;flex:1}
+.qv .qstep{display:flex}
+@media (max-width:360px){.qv{grid-template-columns:1fr}}
 .foot{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);letter-spacing:.06em;text-align:center;line-height:1.6}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:420px){.brand h1{font-size:1.3rem}.fac{padding:6px 2px 5px}.fac .nm{display:none}.fac .code{font-size:1.2rem}.tag{padding:14px 14px 14px 38px}.tag::before{left:13px}.tag .lvl .num{font-size:2.2rem}}
@@ -229,8 +251,9 @@ form.op .full{grid-column:1/-1}
   <header class="top">
     <div class="brand">
       <h1><a href="https://discord.gg/PZNbg6rMbK" target="_blank" rel="noopener" title="Join the Gray Zone Masters Community Discord">LAMANG <span>FIELD LOG</span></a></h1>
-      <div class="sync" id="sync"><b></b><span>LOCAL</span></div>
+      <div class="hbtns"><button class="qbtn" id="qBtn" type="button" aria-expanded="false" aria-controls="quick">QUICK</button><div class="sync" id="sync"><b></b><span>LOCAL</span></div></div>
     </div>
+    <div class="quick" id="quick" hidden></div>
     <div class="factions" role="group" aria-label="Faction">
       <button class="fac" data-f="LRI" aria-pressed="false"><span class="code">LRI</span><span class="nm">Lamang Recovery Initiative</span><span class="rec">LV 1 · 0 OPS</span></button>
       <button class="fac" data-f="MSS" aria-pressed="false"><span class="code">MSS</span><span class="nm">Mithras Security Systems</span><span class="rec">LV 1 · 0 OPS</span></button>
@@ -642,7 +665,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
     $("#sKills").textContent=ops.reduce((a,o)=>a+(o.kills||0),0);
     $("#sTasks").textContent=VENDORS.reduce((a,v)=>a+(S.vendors[v.id].done||0),0);
 
-    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout(); renderItems(); renderParty();
+    renderHQVendors(); renderVendors(); renderLog($("#hqLog"),3); renderLog($("#opLog"),Infinity); renderObjs(); renderHideout(); renderItems(); renderParty(); renderQuick();
   }
 
   function renderHQVendors(){
@@ -800,6 +823,42 @@ CZ 4M Lancer|Body armor · NIJ III`,
     });
   }
 
+  function renderQuick(){
+    const q=$("#quick"); if(q.hidden)return;
+    const active=document.activeElement;
+    if(active&&q.contains(active)&&active.tagName==="INPUT")return; // don't interrupt typing
+    q.replaceChildren();
+    const lv=el("div","qrow"); lv.append(el("span","label","Level"));
+    const ls=el("div","qstep"); const lm=el("button",null,"−");lm.type="button";lm.setAttribute("aria-label","Level down");lm.onclick=()=>{S.level=Math.max(1,S.level-1);save();render();};
+    const lp=el("button",null,"+");lp.type="button";lp.setAttribute("aria-label","Level up");lp.onclick=()=>{S.level=Math.min(99,S.level+1);save();render();};
+    ls.append(lm,el("span","v",String(S.level)),lp); lv.append(ls); q.append(lv);
+    const mr=el("div"); mr.style.cssText="display:flex;flex-direction:column;gap:6px";
+    mr.append(el("span","label","Money"));
+    const cash=el("div","qcash"); cash.append(el("span","mono","$"));
+    const ci=el("input"); ci.id="qCash"; ci.type="text"; ci.inputMode="numeric"; ci.value=S.cash?Number(S.cash).toLocaleString():""; ci.placeholder="0"; ci.setAttribute("aria-label","Money balance");
+    ci.onfocus=()=>{ci.value=S.cash||"";setTimeout(()=>{try{ci.select();}catch(e){}},0);};
+    ci.oninput=()=>{ci.value=ci.value.replace(/[^\d]/g,"");};
+    ci.onchange=()=>{S.cash=ci.value; save(); ci.blur(); render();};
+    cash.append(ci); mr.append(cash);
+    const mb=el("div","qmoney");
+    [[-10000,"−10K"],[-1000,"−1K"],[1000,"+1K"],[10000,"+10K"]].forEach(([d,t])=>{
+      const b=el("button",d<0?"minus":"plus",t); b.type="button"; b.setAttribute("aria-label",(d<0?"Subtract ":"Add ")+Math.abs(d)+" money");
+      b.onclick=()=>{S.cash=String(Math.max(0,(parseInt(S.cash,10)||0)+d));save();render();}; mb.append(b);
+    });
+    mr.append(mb); q.append(mr);
+    q.append(el("span","label","Vendor loyalty"));
+    const vg=el("div","qv");
+    VENDORS.forEach(v=>{
+      const vs=S.vendors[v.id]; const c=el("div","vc"); c.append(el("b",null,v.name));
+      const st=el("div","qstep");
+      const m=el("button",null,"−");m.type="button";m.setAttribute("aria-label",v.name+" loyalty down");m.onclick=()=>{vs.lvl=Math.max(1,vs.lvl-1);save();render();};
+      const pl=el("button",null,"+");pl.type="button";pl.setAttribute("aria-label",v.name+" loyalty up");pl.onclick=()=>{vs.lvl=Math.min(MAXLVL,vs.lvl+1);save();render();};
+      st.append(m,el("span","v","LL"+vs.lvl),pl); c.append(st); vg.append(c);
+    });
+    q.append(vg);
+  }
+  $("#qBtn").onclick=()=>{const q=$("#quick");q.hidden=!q.hidden;$("#qBtn").setAttribute("aria-expanded",String(!q.hidden));renderQuick();};
+
   function renderParty(){
     // drop ticks for anyone no longer on this faction's roster
     [...party].forEach(id=>{if(!S.squad.some(m=>m.id===id))party.delete(id);});
@@ -851,7 +910,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   $("#lvlDown").onclick=()=>{S.level=Math.max(1,S.level-1);save();render();};
   $("#wipeUp").onclick=()=>{S.wipe=Math.min(99,S.wipe+1);save();render();};
   $("#wipeDown").onclick=()=>{S.wipe=Math.max(1,S.wipe-1);save();render();};
-  $("#cash").onfocus=e=>{e.target.value=S.cash||"";};
+  $("#cash").onfocus=e=>{const t=e.target;t.value=S.cash||"";setTimeout(()=>{try{t.select();}catch(x){}},0);};
   $("#cash").oninput=e=>{const v=e.target.value.replace(/[^\d]/g,"");e.target.value=v;S.cash=v;save();};
   $("#cash").onblur=render;
 
