@@ -308,10 +308,11 @@ form.op .full{grid-column:1/-1}
   <section class="view" id="v-ops" hidden>
     <h2>Log Deployment</h2>
     <form class="op" id="opForm" autocomplete="off">
-      <div class="field full"><label class="label" for="opZone">Area of operations</label>
-        <input id="opZone" list="zones" placeholder="e.g. Ban Pa" required maxlength="40">
-        <datalist id="zones"><option>Ban Pa</option><option>Pha Lang Airfield</option><option>Tiger Bay</option><option>Fort Narith</option><option>Midnight Sapphire</option><option>Hunter's Paradise</option><option>Sawmill</option><option>Kiu Vongsa</option><option>Nam Thaven</option><option>Yu Lamang</option></datalist>
-      </div>
+      <div class="field"><label class="label" for="opZone">Area</label>
+        <select id="opZone" required><option value="">Choose area…</option></select></div>
+      <div class="field"><label class="label" for="opLoc">Location in area</label>
+        <input id="opLoc" list="locs" placeholder="Pick or type" maxlength="40" disabled>
+        <datalist id="locs"></datalist></div>
       <div class="field full"><span class="label">Outcome</span>
         <div class="seg" id="opOutcome" role="group" aria-label="Outcome">
           <button type="button" data-v="EXFIL" aria-pressed="true">EXFIL</button>
@@ -712,7 +713,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
     S.ops.slice(0,limit).forEach(o=>{
       const e=el("div","entry"); e.dataset.o=o.out;
       const b=el("div","body");
-      const t=el("div","t",o.zone); const p=el("span","pill",o.out);
+      const t=el("div","t",o.zone+(o.loc?" · "+o.loc:"")); const p=el("span","pill",o.out);
       p.style.color=o.out==="EXFIL"?"var(--good)":o.out==="KIA"?"var(--bad)":"var(--warn)"; t.append(p);
       b.append(t,el("div","m",fmtDate(o.t)+" · "+o.mode+" · "+o.kills+" KILLS · "+o.fac+" W"+o.wipe));
       const names=(o.party||[]).map(id=>(S.squad.find(m=>m.id===id)||{}).name).filter(Boolean);
@@ -916,6 +917,24 @@ CZ 4M Lancer|Body armor · NIJ III`,
 
   let outcome="EXFIL";
   const IV={cat:"weapon",q:"",show:"all"};
+  // Areas = the named places on the map. Locations = landing zones inside each (type anything else, e.g. a building).
+  const AREAS={
+    "Ban Pa":["India 1","India 2"],
+    "Blue Lagoon":["Kilo 1","Kilo 2"],
+    "Fort Narith":["Delta 2","Delta 3"],
+    "Ground Zero":[],
+    "Hunter's Paradise":["Foxtrot 1","Foxtrot 2"],
+    "Kiu Vongsa":[],
+    "Midnight Sapphire":["Hotel 1","Hotel 2","Hotel 3"],
+    "Nam Thaven":["Bravo 1","Bravo 2","Bravo 3"],
+    "Pha Lang":[],
+    "Pha Lang Airfield":["Golf 1","Golf 2"],
+    "Sawmill":["Echo 1","Echo 2"],
+    "Tiger Bay":["Juliet 1","Juliet 2"],
+    "YBL-1":["Lima 1","Lima 2","Delta 1"]
+  };
+  (function(){const z=document.getElementById("opZone");Object.keys(AREAS).forEach(a=>{const o=document.createElement("option");o.value=a;o.textContent=a;z.append(o);});
+    z.addEventListener("change",()=>{const l=document.getElementById("opLoc"),dl=document.getElementById("locs");dl.replaceChildren();l.value="";l.disabled=!z.value;l.placeholder=z.value?(AREAS[z.value].length?"Pick or type":"Type a location"):"Pick an area first";(AREAS[z.value]||[]).forEach(n=>{const o=document.createElement("option");o.value=n;dl.append(o);});});})();
   const party=new Set(); // who's ticked for the next deployment; stays ticked between raids
   document.querySelectorAll("#opOutcome button").forEach(b=>b.onclick=()=>{outcome=b.dataset.v;document.querySelectorAll("#opOutcome button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
   function addMate(){
@@ -928,9 +947,9 @@ CZ 4M Lancer|Body armor · NIJ III`,
   $("#mateName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addMate();}});
   $("#opForm").addEventListener("submit",e=>{
     e.preventDefault();
-    const zone=$("#opZone").value.trim(); if(!zone)return;
-    S.ops.unshift({t:Date.now(),zone,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
-    $("#opZone").value="";$("#opKills").value="0";$("#opNote").value="";
+    const zone=$("#opZone").value; if(!zone)return; const loc=$("#opLoc").value.trim();
+    S.ops.unshift({t:Date.now(),zone,loc,out:outcome,kills:clampInt($("#opKills").value,0,999),mode:$("#opMode").value,note:$("#opNote").value.trim(),fac:R.faction,wipe:S.wipe,party:[...party].filter(id=>S.squad.some(m=>m.id===id))});
+    $("#opZone").value="";$("#opZone").dispatchEvent(new Event("change"));$("#opKills").value="0";$("#opNote").value="";
     save();render();
   });
   $("#iQ").addEventListener("input",e=>{IV.q=e.target.value;renderItems();});
