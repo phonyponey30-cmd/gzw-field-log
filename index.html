@@ -274,7 +274,7 @@ form.op .full{grid-column:1/-1}
 
   <!-- HQ -->
   <section class="view" id="v-hq">
-    <div class="row"><button class="btn ghost" type="button" id="dSync">SYNC FROM DISCORD</button><button class="btn ghost" type="button" id="dSetup">DISCORD SETUP</button></div>
+    <div class="row"><button class="btn ghost" type="button" id="dLogin">SIGN IN WITH DISCORD</button></div>
     <div class="tag">
       <div>
         <div class="label" id="facLine">Operator · LRI</div>
@@ -602,7 +602,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   let R=freshRoot(), S=R.profiles.LRI;
 
   // ---------- storage ----------
-  let db=null, docRef=null, saveT=null;
+  let db=null, docRef=null, saveT=null, pushT=null;
   const syncEl=document.getElementById("sync");
   function setSync(on,txt){syncEl.classList.toggle("on",on);syncEl.querySelector("span").textContent=txt;}
   function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
@@ -625,6 +625,7 @@ CZ 4M Lancer|Body armor · NIJ III`,
   function use(root){R=root;S=R.profiles[R.faction];}
   function save(){
     saveLocal();
+    clearTimeout(pushT);pushT=setTimeout(()=>liveSync(),800);
     if(!docRef)return;
     clearTimeout(saveT);
     setSync(true,"SAVING");
@@ -1015,46 +1016,79 @@ CZ 4M Lancer|Body armor · NIJ III`,
   document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
   try{const t=sessionStorage.getItem(KEY+"-tab");if(t)show(t);}catch(e){}
 
-  // ---------- Discord sync ----------
-  const DKEY=KEY+"-discord";
-  const dLoad=()=>{try{return JSON.parse(localStorage.getItem(DKEY));}catch(e){return null;}};
-  const dStore=c=>localStorage.setItem(DKEY,JSON.stringify(c));
-  function applyEvent(ev){
-    const d=ev.data||{}, f=FACTIONS[d.faction]?d.faction:R.faction, p=R.profiles[f];
-    const n=(v,max)=>clampInt(v,0,max);
-    if(ev.type==="level")p.level=clampInt(d.level,1,99);
-    else if(ev.type==="money")p.cash=String(n(d.amount,999999999));
-    else if(ev.type==="vendor"&&VENDORS.some(v=>v.id===d.name)){const v=p.vendors[d.name];if(d.loyalty!=null)v.lvl=clampInt(d.loyalty,1,MAXLVL);if(d.done!=null)v.done=n(d.done,999);if(d.total!=null)v.total=n(d.total,999);}
-    else if(ev.type==="raid")p.ops.unshift({t:ev.t,zone:String(d.area),loc:String(d.location||""),out:["EXFIL","KIA","MIA"].includes(d.outcome)?d.outcome:"EXFIL",gear:!!d.gear_lost,tasks:n(d.tasks,999),loot:n(d.loot,999999999),sold:n(d.sold,999999999),mode:d.mode||"PvE",note:String(d.note||""),fac:f,wipe:p.wipe,party:[]});
-    else if(ev.type==="goal")p.objs.unshift({text:String(d.text),cat:d.category||"Task",done:false});
+  // ---------- Discord live sync ----------
+  // The bot server holds the shared copy. BASE is the last copy both sides agreed on.
+  const API="https://gzw-field-log-tracker-app.up.railway.app";
+  const SKEY=KEY+"-session", BKEY=KEY+"-base", NKEY=KEY+"-nonce";
+  const get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+  const put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}};
+  const J=JSON.stringify;
+  const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  // three-way merge so changes made here and in Discord are both kept
+  function merge3(base,mine,theirs){
+    if(J(mine)===J(base))return theirs;
+    if(J(theirs)===J(base))return mine;
+    if(Array.isArray(base)&&Array.isArray(mine)&&Array.isArray(theirs)){
+      const B=new Set(base.map(J)),M=new Set(mine.map(J)),T=new Set(theirs.map(J));
+      return [...mine.filter(x=>!B.has(J(x))&&!T.has(J(x))),...theirs.filter(x=>M.has(J(x))||!B.has(J(x)))];
+    }
+    if(isObj(base)&&isObj(mine)&&isObj(theirs)){
+      const o={};new Set([...Object.keys(mine),...Object.keys(theirs)]).forEach(k=>{const v=merge3(base[k],mine[k],theirs[k]);if(v!==undefined)o[k]=v;});return o;
+    }
+    return mine;
   }
-  let syncing=false;
-  async function discordSync(loud){
-    const c=dLoad(); if(!c||syncing)return; syncing=true;
+  let busy=false, again=false;
+  async function api(method,body){
+    const r=await fetch(API+"/state",{method,cache:"no-store",headers:{Authorization:"Bearer "+get(SKEY),"Content-Type":"application/json"},body:body&&J(body)});
+    if(r.status===401){put(SKEY,null);dButton();throw new Error("signed out");}
+    if(!r.ok&&r.status!==409)throw new Error("server "+r.status);
+    return {conflict:r.status===409,...await r.json()};
+  }
+  async function liveSync(){
+    if(!get(SKEY))return;
+    if(busy){again=true;return;}
+    busy=true;
     try{
-      const r=await fetch(c.url+"/events?after="+c.last,{headers:{Authorization:"Bearer "+c.key}});
-      if(!r.ok)throw new Error(r.status===401?"Key not accepted. Run /link again.":"Bot error "+r.status);
-      const {events}=await r.json();
-      events.forEach(e=>{if(e.id>c.last){applyEvent(e);c.last=e.id;}});
-      if(events.length){save();dStore(c);render();}
-      if(loud)alert(events.length?"Added "+events.length+" from Discord.":"Nothing new from Discord.");
-    }catch(e){if(loud)alert("Sync failed: "+e.message);}
-    finally{syncing=false;}
+      let remote=await api("GET");
+      for(let tries=0;tries<4;tries++){
+        let base=null;try{base=JSON.parse(get(BKEY));}catch(e){}
+        const mine=JSON.parse(J(R));
+        let next;
+        if(!remote.state)next=mine;                       // first ever sign-in: upload this device
+        else if(!base){put(KEY+"-before-discord",J(mine));next=merge(remote.state);}  // new device: take the shared copy
+        else next=merge3(base,mine,merge(remote.state));
+        // view settings stay per device
+        next.faction=mine.faction;next.objFilter=mine.objFilter;
+        if(J(next)!==J(mine)){use(merge(next));saveLocal();render();}
+        if(remote.state&&J(next.profiles)===J(merge(remote.state).profiles)){put(BKEY,J(next));break;}
+        const res=await api("PUT",{version:remote.version,state:next});
+        if(!res.conflict){put(BKEY,J(next));break;}
+        remote=res;
+      }
+      setSync(true,"SYNCED");
+    }catch(e){setSync(false,"OFFLINE");}
+    finally{busy=false;if(again){again=false;liveSync();}}
   }
-  $("#dSetup").onclick=()=>{
-    const old=dLoad()||{};
-    const url=prompt("Bot address (https://…). Leave blank to disconnect.",old.url||""); if(url===null)return;
-    if(!url.trim()){localStorage.removeItem(DKEY);return;}
-    const key=prompt("Key from /link",old.key||""); if(!key)return;
-    const clean=url.trim().replace(/\/+$/,"");
-    dStore({url:clean,key:key.trim(),last:old.key===key.trim()?old.last:0});
-    discordSync(true);
+  function dButton(){$("#dLogin").textContent=get(SKEY)?"SIGN OUT OF DISCORD":"SIGN IN WITH DISCORD";}
+  $("#dLogin").onclick=()=>{
+    if(get(SKEY)){put(SKEY,null);put(BKEY,null);dButton();setSync(false,"LOCAL");return;}
+    const n=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+    put(NKEY,n);location.href=API+"/login?nonce="+n;
   };
-  $("#dSync").onclick=()=>{if(dLoad())discordSync(true);else $("#dSetup").click();};
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)discordSync(false);});
+  (function(){
+    const h=new URLSearchParams(location.hash.slice(1));
+    if(!h.get("session"))return;
+    // only accept a sign-in that this device started
+    if(h.get("nonce")&&h.get("nonce")===get(NKEY)){put(SKEY,h.get("session"));put(BKEY,null);}
+    put(NKEY,null);history.replaceState(null,"",location.pathname+location.search);
+  })();
+  put(KEY+"-discord",null);
+  dButton();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveSync();});
+  setInterval(()=>{const a=document.activeElement;if(!document.hidden&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))liveSync();},10000);
 
   render();
-  discordSync(false);
+  liveSync();
 })();
 </script>
 

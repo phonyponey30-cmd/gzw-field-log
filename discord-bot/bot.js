@@ -1,8 +1,9 @@
 const { Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder, MessageFlags } = require("discord.js");
 const store = require("./store");
 const startApi = require("./api");
+const apply = require("./apply");
 
-const { DISCORD_TOKEN, PORT = 3000, TRACKER_ORIGIN = "https://phonyponey30-cmd.github.io" } = process.env;
+const { DISCORD_TOKEN, PORT = 3000 } = process.env;
 if (!DISCORD_TOKEN) { console.error("Set DISCORD_TOKEN"); process.exit(1); }
 
 const pick = list => list.map(v => (Array.isArray(v) ? { name: v[0], value: v[1] } : { name: v, value: v }));
@@ -12,7 +13,7 @@ const VENDORS = [["Handshake", "handshake"], ["Gunny", "gunny"], ["Lab Rat", "la
 const money = (o, name, desc) => o.setName(name).setDescription(desc).setMinValue(0).setMaxValue(999999999);
 
 const commands = [
-  new SlashCommandBuilder().setName("link").setDescription("Get a private key to connect your tracker"),
+  new SlashCommandBuilder().setName("stats").setDescription("Show your tracker progress").addStringOption(faction),
   new SlashCommandBuilder().setName("level").setDescription("Set operator level")
     .addIntegerOption(o => o.setName("level").setDescription("1-99").setRequired(true).setMinValue(1).setMaxValue(99))
     .addStringOption(faction),
@@ -40,31 +41,35 @@ const commands = [
     .addStringOption(o => o.setName("text").setDescription("Task, gear or key").setRequired(true).setMaxLength(80))
     .addStringOption(o => o.setName("category").setDescription("Category").addChoices(...pick(["Task", "Gear", "Key", "Other"])))
     .addStringOption(faction),
-  new SlashCommandBuilder().setName("recent").setDescription("Show your last 10 entries"),
-  new SlashCommandBuilder().setName("undo").setDescription("Remove your last entry (only works before it syncs)"),
+  new SlashCommandBuilder().setName("recent").setDescription("Show your last 10 deployments"),
+  new SlashCommandBuilder().setName("undo").setDescription("Undo your last Discord entry"),
 ].map(c => c.toJSON());
 
-const describe = e => `${e.type}: ${Object.entries(e.data).map(([k, v]) => `${k}=${v}`).join(", ")}`;
+const describe = (type, data) => `${type}: ${Object.entries(data).map(([k, v]) => `${k}=${v}`).join(", ")}`;
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
-client.once("ready", async () => {
+client.once("clientReady", async () => {
   await new REST().setToken(DISCORD_TOKEN).put(Routes.applicationCommands(client.user.id), { body: commands });
   console.log(`Ready as ${client.user.tag}`);
 });
 client.on("interactionCreate", async i => {
   if (!i.isChatInputCommand()) return;
-  const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  const reply = content => i.reply({ content: content.slice(0, 1900), flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   const id = i.user.id;
   try {
-    if (i.commandName === "link") return await reply(`Your private key (don't share it):\n\`${store.newKey(id)}\`\nIn the tracker, tap **DISCORD SETUP** and paste the bot address and this key. Running /link again replaces it.`);
-    if (i.commandName === "recent") return await reply(store.list(id).slice(-10).map(describe).join("\n").slice(0, 1900) || "Nothing logged yet.");
-    if (i.commandName === "undo") { const e = store.undo(id); return await reply(e ? `Removed ${describe(e)}\nIf your tracker already synced it, delete it there too.` : "Nothing to undo."); }
+    const u = store.get(id);
+    if (!u || !u.state) return await reply("Open your tracker and tap **SIGN IN WITH DISCORD** first, so I have your progress.");
     const data = Object.fromEntries(i.options.data.map(o => [o.name, o.value]));
+    const f = data.faction || u.state.faction || "LRI";
+    const p = u.state.profiles[f];
+    if (i.commandName === "stats") return await reply(`**${f}** ${p.callsign || ""}\nLevel ${p.level} · Wipe ${p.wipe} · $${Number(p.cash || 0).toLocaleString("en-GB")}\nDeployments: ${p.ops.length}\n${Object.entries(p.vendors).map(([n, v]) => `${n}: LL${v.lvl} ${v.done}/${v.total}`).join("\n")}`);
+    if (i.commandName === "recent") return await reply(p.ops.slice(0, 10).map(o => `${o.zone} · ${o.out} · sold $${o.sold || 0}`).join("\n") || "No deployments yet.");
+    if (i.commandName === "undo") return await reply(store.undo(id) ? "Undone." : "Nothing to undo. The tracker may have changed since your last command.");
     if (i.commandName === "vendor" && ["loyalty", "done", "total"].every(k => data[k] === undefined)) return await reply("Give at least one of loyalty, done or total.");
-    store.add(id, i.commandName, data);
-    await reply(`Logged ${describe({ type: i.commandName, data })}\nSync your tracker to pull it in.`);
+    store.change(id, state => apply(state, i.commandName, data));
+    await reply(`Saved to ${f}. ${describe(i.commandName, data)}`);
   } catch (err) { console.error(err); }
 });
 
-startApi(PORT, TRACKER_ORIGIN);
+startApi(PORT);
 client.login(DISCORD_TOKEN);
