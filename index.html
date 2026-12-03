@@ -274,6 +274,7 @@ form.op .full{grid-column:1/-1}
 
   <!-- HQ -->
   <section class="view" id="v-hq">
+    <div class="row"><button class="btn ghost" type="button" id="dSync">SYNC FROM DISCORD</button><button class="btn ghost" type="button" id="dSetup">DISCORD SETUP</button></div>
     <div class="tag">
       <div>
         <div class="label" id="facLine">Operator · LRI</div>
@@ -1014,7 +1015,46 @@ CZ 4M Lancer|Body armor · NIJ III`,
   document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
   try{const t=sessionStorage.getItem(KEY+"-tab");if(t)show(t);}catch(e){}
 
+  // ---------- Discord sync ----------
+  const DKEY=KEY+"-discord";
+  const dLoad=()=>{try{return JSON.parse(localStorage.getItem(DKEY));}catch(e){return null;}};
+  const dStore=c=>localStorage.setItem(DKEY,JSON.stringify(c));
+  function applyEvent(ev){
+    const d=ev.data||{}, f=FACTIONS[d.faction]?d.faction:R.faction, p=R.profiles[f];
+    const n=(v,max)=>clampInt(v,0,max);
+    if(ev.type==="level")p.level=clampInt(d.level,1,99);
+    else if(ev.type==="money")p.cash=String(n(d.amount,999999999));
+    else if(ev.type==="vendor"&&VENDORS.some(v=>v.id===d.name)){const v=p.vendors[d.name];if(d.loyalty!=null)v.lvl=clampInt(d.loyalty,1,MAXLVL);if(d.done!=null)v.done=n(d.done,999);if(d.total!=null)v.total=n(d.total,999);}
+    else if(ev.type==="raid")p.ops.unshift({t:ev.t,zone:String(d.area),loc:String(d.location||""),out:["EXFIL","KIA","MIA"].includes(d.outcome)?d.outcome:"EXFIL",gear:!!d.gear_lost,tasks:n(d.tasks,999),loot:n(d.loot,999999999),sold:n(d.sold,999999999),mode:d.mode||"PvE",note:String(d.note||""),fac:f,wipe:p.wipe,party:[]});
+    else if(ev.type==="goal")p.objs.unshift({text:String(d.text),cat:d.category||"Task",done:false});
+  }
+  let syncing=false;
+  async function discordSync(loud){
+    const c=dLoad(); if(!c||syncing)return; syncing=true;
+    try{
+      const r=await fetch(c.url+"/events?after="+c.last,{headers:{Authorization:"Bearer "+c.key}});
+      if(!r.ok)throw new Error(r.status===401?"Key not accepted. Run /link again.":"Bot error "+r.status);
+      const {events}=await r.json();
+      events.forEach(e=>{if(e.id>c.last){applyEvent(e);c.last=e.id;}});
+      if(events.length){save();dStore(c);render();}
+      if(loud)alert(events.length?"Added "+events.length+" from Discord.":"Nothing new from Discord.");
+    }catch(e){if(loud)alert("Sync failed: "+e.message);}
+    finally{syncing=false;}
+  }
+  $("#dSetup").onclick=()=>{
+    const old=dLoad()||{};
+    const url=prompt("Bot address (https://…). Leave blank to disconnect.",old.url||""); if(url===null)return;
+    if(!url.trim()){localStorage.removeItem(DKEY);return;}
+    const key=prompt("Key from /link",old.key||""); if(!key)return;
+    const clean=url.trim().replace(/\/+$/,"");
+    dStore({url:clean,key:key.trim(),last:old.key===key.trim()?old.last:0});
+    discordSync(true);
+  };
+  $("#dSync").onclick=()=>{if(dLoad())discordSync(true);else $("#dSetup").click();};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)discordSync(false);});
+
   render();
+  discordSync(false);
 })();
 </script>
 
